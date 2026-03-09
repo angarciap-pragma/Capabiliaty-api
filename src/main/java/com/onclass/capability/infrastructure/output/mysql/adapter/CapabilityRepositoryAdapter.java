@@ -7,6 +7,7 @@ import com.onclass.capability.infrastructure.output.mysql.repository.CapabilityR
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.Locale;
@@ -37,5 +38,11 @@ public class CapabilityRepositoryAdapter implements CapabilityRepositoryPort {
                 // Convierte la entidad guardada de vuelta al dominio.
                 .map(capabilityEntityMapper::toDomain)
                 .doOnSuccess(saved -> log.info("Capability persisted with id={}", saved.getId()));
+    }
+
+    @Override
+    public Flux<Capability> findAll() {
+        return capabilityReactiveRepository.findAll()
+                .map(capabilityEntityMapper::toDomain);
     }
 }

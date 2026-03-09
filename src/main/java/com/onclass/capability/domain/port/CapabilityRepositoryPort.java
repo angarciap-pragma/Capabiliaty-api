@@ -1,6 +1,7 @@
 package com.onclass.capability.domain.port;
 
 import com.onclass.capability.domain.model.Capability;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public interface CapabilityRepositoryPort {
@@ -9,5 +10,8 @@ public interface CapabilityRepositoryPort {
 
     // Consulta si ya existe una capacidad con el nombre normalizado.
     Mono<Boolean> existsByNormalizedName(String normalizedName);
+
+    // Retorna todas las capacidades registradas.
+    Flux<Capability> findAll();
 
 }

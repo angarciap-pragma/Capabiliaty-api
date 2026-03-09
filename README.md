@@ -47,3 +47,19 @@ Microservicio para registrar capacidades del bootcamp y asociarles tecnologias.
   "technologyIds": [1, 2, 3]
 }
 ```
+
+### Listar capacidades (HU3)
+
+- **Metodo:** `GET`
+- **Ruta:** `/api/v1/capabilities`
+- **Query params:**
+  - `page` (default `0`)
+  - `size` (default `10`)
+  - `sortBy` (`name` o `technologyCount`)
+  - `direction` (`asc` o `desc`)
+
+Ejemplo:
+
+```bash
+curl --location 'http://localhost:8080/api/v1/capabilities?page=0&size=5&sortBy=technologyCount&direction=desc'
+```
