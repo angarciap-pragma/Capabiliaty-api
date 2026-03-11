@@ -6,7 +6,7 @@ public class ValidationException extends BusinessException {
         this(ErrorCode.VALIDATION_ERROR, message);
     }
 
-    public ValidationException(ErrorCode errorCode, String message) {
+    public ValidationException(ErrorCode errorCode, String message) { // Permite crear validaciones con otro codigo.
         super(errorCode, message);
     }
 }

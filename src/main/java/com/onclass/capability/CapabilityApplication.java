@@ -10,4 +10,3 @@ public class CapabilityApplication {
         SpringApplication.run(CapabilityApplication.class, args);
     }
 }
-

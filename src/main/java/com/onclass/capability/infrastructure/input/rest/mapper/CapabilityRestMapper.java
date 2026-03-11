@@ -5,14 +5,12 @@ import com.onclass.capability.infrastructure.input.rest.dto.request.CreateCapabi
 import com.onclass.capability.infrastructure.input.rest.dto.response.CapabilityResponse;
 import org.mapstruct.Mapper;
 
-// Convierte entre DTOs HTTP y el modelo de dominio.
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring") // Registra la implementacion generada como bean de Spring.
 public interface CapabilityRestMapper {
 
-    // Construye el agregado aplicando invariantes del dominio.
-    default Capability toDomain(CreateCapabilityRequest request) {
-        return Capability.create(request.name(), request.description(), request.technologyIds());
+    default Capability toDomain(CreateCapabilityRequest request) { // Construye el agregado de dominio desde el request.
+        return Capability.create(request.name(), request.description(), request.technologyIds()); // Reutiliza la fabrica del dominio para aplicar invariantes.
     }
 
-    CapabilityResponse toResponse(Capability capability);
+    CapabilityResponse toResponse(Capability capability); // Convierte el agregado de dominio al DTO de salida.
 }

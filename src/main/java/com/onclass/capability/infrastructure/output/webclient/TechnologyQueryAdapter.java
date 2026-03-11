@@ -23,25 +23,25 @@ public class TechnologyQueryAdapter implements TechnologyQueryPort {
     private String technologyApiBaseUrl;
 
     @Override
-    public Mono<List<TechnologySummary>> findByIds(List<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return Mono.just(List.of());
+    public Mono<List<TechnologySummary>> findByIds(List<Long> ids) { // Busca varias tecnologias por id.
+        if (ids == null || ids.isEmpty()) { // Verifica si no hay ids por consultar.
+            return Mono.just(List.of()); // Devuelve una lista vacia para evitar llamadas innecesarias.
         }
 
-        WebClient webClient = webClientBuilder.baseUrl(technologyApiBaseUrl).build();
-        return Flux.fromIterable(ids)
-                .flatMap(id -> webClient.get()
-                        .uri("/api/v1/technologies/{id}", id)
-                        .retrieve()
-                        .bodyToMono(TechnologyApiResponse.class)
-                        .map(response -> new TechnologySummary(response.id(), response.name()))
-                        .onErrorResume(error -> {
-                            log.warn("Unable to resolve technology id={} from technology-api: {}", id, error.getMessage());
-                            return Mono.just(new TechnologySummary(id, "Unknown"));
+        WebClient webClient = webClientBuilder.baseUrl(technologyApiBaseUrl).build(); // Construye el cliente apuntando a la API externa.
+        return Flux.fromIterable(ids) // Recorre los ids recibidos uno por uno.
+                .flatMap(id -> webClient.get() // Dispara una llamada GET por cada id.
+                        .uri("/api/v1/technologies/{id}", id) // Construye la ruta concreta del recurso.
+                        .retrieve() // Ejecuta la llamada y prepara la extraccion del cuerpo.
+                        .bodyToMono(TechnologyApiResponse.class) // Deserializa la respuesta externa al record interno.
+                        .map(response -> new TechnologySummary(response.id(), response.name())) // Convierte la respuesta externa al modelo del dominio.
+                        .onErrorResume(error -> { // Maneja errores de consulta individual sin tumbar toda la lista.
+                            log.warn("Unable to resolve technology id={} from technology-api: {}", id, error.getMessage()); // Registra el fallo puntual.
+                            return Mono.just(new TechnologySummary(id, "Unknown")); // Usa un valor de respaldo si la tecnologia no se pudo resolver.
                         }))
-                .collectList();
+                .collectList(); // Agrupa todas las tecnologias resueltas en una sola lista.
     }
 
-    private record TechnologyApiResponse(Long id, String name) {
+    private record TechnologyApiResponse(Long id, String name) { // Modela la respuesta minima esperada de la API externa.
     }
 }

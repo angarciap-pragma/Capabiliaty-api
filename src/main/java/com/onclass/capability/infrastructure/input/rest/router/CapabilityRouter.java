@@ -1,13 +1,13 @@
 package com.onclass.capability.infrastructure.input.rest.router;
 
+import com.onclass.capability.infrastructure.input.rest.dto.response.CapabilityResponse;
+import com.onclass.capability.infrastructure.input.rest.dto.response.ErrorResponse;
 import com.onclass.capability.infrastructure.input.rest.handler.CapabilityHandler;
 import com.onclass.capability.infrastructure.input.rest.routes.CapabilityRoutes;
-import com.onclass.capability.infrastructure.input.rest.dto.response.ErrorResponse;
-import com.onclass.capability.infrastructure.input.rest.dto.response.CapabilityResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springdoc.core.annotations.RouterOperation;
 import org.springdoc.core.annotations.RouterOperations;
@@ -21,34 +21,33 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
 import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
 
-// Configura rutas funcionales WebFlux del modulo de capacidades.
 @Configuration
 public class CapabilityRouter {
 
     @Bean
     @RouterOperations({
-            @RouterOperation(
-                    path = CapabilityRoutes.BASE_PATH,
+            @RouterOperation( // Documenta la ruta POST de creacion.
+                    path = CapabilityRoutes.BASE_PATH, // Ruta documentada.
                     method = RequestMethod.POST,
-                    operation = @Operation(
-                            operationId = "createCapability",
-                            summary = "Register capability",
+                    operation = @Operation( // Metadatos descriptivos de la operacion.
+                            operationId = "createCapability", // Identificador unico de la operacion.
+                            summary = "Register capability", // Resumen corto visible en Swagger.
                             description = "Registers a capability and its associated technologies",
                             responses = {
                                     @ApiResponse(
                                             responseCode = "201",
                                             description = "Capability created",
-                                            content = @Content(schema = @Schema(implementation = CapabilityResponse.class))
+                                            content = @Content(schema = @Schema(implementation = CapabilityResponse.class)) // Esquema JSON de la respuesta.
                                     ),
                                     @ApiResponse(
                                             responseCode = "400",
                                             description = "Invalid payload",
-                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)) // Esquema JSON del error.
                                     ),
                                     @ApiResponse(
                                             responseCode = "409",
                                             description = "Capability name already exists",
-                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)) // Esquema JSON del error.
                                     )
                             }
                     )
@@ -81,10 +80,8 @@ public class CapabilityRouter {
             )
     })
     public RouterFunction<ServerResponse> capabilityRoutes(CapabilityHandler capabilityHandler) {
-        return RouterFunctions
-                .route(POST(CapabilityRoutes.BASE_PATH),
-                        capabilityHandler::createCapability)
-                .andRoute(GET(CapabilityRoutes.BASE_PATH),
-                        capabilityHandler::listCapabilities);
+        return RouterFunctions // Usa la fabrica de rutas funcionales de WebFlux.
+                .route(POST(CapabilityRoutes.BASE_PATH), capabilityHandler::createCapability)
+                .andRoute(GET(CapabilityRoutes.BASE_PATH), capabilityHandler::listCapabilities);
     }
 }

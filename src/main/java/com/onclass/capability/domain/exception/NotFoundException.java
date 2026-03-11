@@ -6,7 +6,7 @@ public class NotFoundException extends BusinessException {
         this(ErrorCode.NOT_FOUND_ERROR, message);
     }
 
-    public NotFoundException(ErrorCode errorCode, String message) {
-        super(errorCode, message);
+    public NotFoundException(ErrorCode errorCode, String message) { // Permite instanciar la excepcion con mas control.
+        super(errorCode, message); // Inicializa la excepcion base.
     }
 }

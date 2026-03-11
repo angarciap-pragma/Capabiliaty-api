@@ -27,5 +27,4 @@ public class CapabilityEntity {
 
     @Column("technology_ids")
     private String technologyIds;
-
 }
