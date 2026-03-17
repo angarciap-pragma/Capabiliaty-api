@@ -71,9 +71,26 @@ public class CapabilityRepositoryAdapter implements CapabilityRepositoryPort { /
                 .all(); // Devuelve todos los resultados como Flux<Capability>.
     }
 
-    @Override // Indica que este metodo implementa el puerto del dominio.
+    @Override
     public Mono<Long> count() { // Cuenta cuantas capacidades existen en total.
         return capabilityReactiveRepository.count(); // Delegada el conteo al repositorio reactivo base.
+    }
+
+    @Override
+    public Mono<Capability> findById(Long id) {
+        return capabilityReactiveRepository.findById(id)
+                .map(capabilityEntityMapper::toDomain);
+    }
+
+    @Override
+    public Flux<Capability> findAll() {
+        return capabilityReactiveRepository.findAll()
+                .map(capabilityEntityMapper::toDomain);
+    }
+
+    @Override
+    public Mono<Void> deleteById(Long id) {
+        return capabilityReactiveRepository.deleteById(id);
     }
 
     private String resolveOrderBy(String sortBy) { // Convierte el criterio funcional en una expresion SQL permitida.

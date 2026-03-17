@@ -67,6 +67,35 @@ class ListCapabilitiesServiceTest {
                 .verifyComplete(); // Verifica que el flujo termine correctamente sin errores.
     }
 
+    @Test
+    void listCapabilitiesShouldReturnPagedAndSortedByTechnologyCountDesc() {
+        Capability devops = Capability.rehydrate(3L, "DevOps", "DevOps role", List.of(7L, 8L, 9L, 10L));
+        Capability backend = Capability.rehydrate(1L, "Backend", "Backend role", List.of(1L, 2L, 3L));
+
+        when(capabilityRepositoryPort.count()).thenReturn(Mono.just(2L));
+        when(capabilityRepositoryPort.findPage(0, 2, "technologyCount", "desc")).thenReturn(Flux.just(devops, backend));
+        when(technologyQueryPort.findByIds(anyList())).thenReturn(Mono.just(List.of(
+                new TechnologySummary(1L, "Java"),
+                new TechnologySummary(2L, "Spring Boot"),
+                new TechnologySummary(3L, "JUnit"),
+                new TechnologySummary(7L, "Docker"),
+                new TechnologySummary(8L, "Kubernetes"),
+                new TechnologySummary(9L, "GitHub Actions"),
+                new TechnologySummary(10L, "Terraform")
+        )));
+
+        StepVerifier.create(listCapabilitiesService.listCapabilities(0, 2, "technologyCount", "desc"))
+                .expectNextMatches(page ->
+                        page.content().size() == 2
+                                && page.totalElements() == 2
+                                && page.totalPages() == 1
+                                && "technologyCount".equals(page.sortBy())
+                                && "desc".equals(page.direction())
+                                && "DevOps".equals(page.content().get(0).name())
+                                && page.content().get(0).technologies().size() == 4)
+                .verifyComplete();
+    }
+
     @Test // Marca este metodo como caso de prueba.
     void listCapabilitiesShouldFailWhenSortByIsInvalid() { // Valida que falle si el criterio de orden no es soportado.
         ValidationException exception = assertThrows( // Ejecuta el metodo esperando una excepcion de validacion.
@@ -75,5 +104,15 @@ class ListCapabilitiesServiceTest {
         );
 
         assertEquals("SortBy must be 'name' or 'technologyCount'", exception.getMessage()); // Verifica el mensaje exacto del error.
+    }
+
+    @Test
+    void listCapabilitiesShouldFailWhenDirectionIsInvalid() {
+        ValidationException exception = assertThrows(
+                ValidationException.class,
+                () -> listCapabilitiesService.listCapabilities(0, 10, "name", "sideways")
+        );
+
+        assertEquals("Direction must be 'asc' or 'desc'", exception.getMessage());
     }
 }

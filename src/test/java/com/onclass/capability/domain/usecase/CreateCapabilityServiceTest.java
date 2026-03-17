@@ -71,8 +71,6 @@ class CreateCapabilityServiceTest {
         Capability request = Capability.create("Backend", "Backend role", List.of(1L, 2L, 3L)); // Construye la capacidad de entrada.
         // Define que el nombre ya existe.
         when(capabilityRepositoryPort.existsByNormalizedName(eq("backend"))).thenReturn(Mono.just(true)); // Simula que ya existe una capacidad con ese nombre.
-        when(capabilityRepositoryPort.save(any(Capability.class)))
-                .thenReturn(Mono.just(Capability.rehydrate(99L, "Backend", "Backend role", List.of(1L, 2L, 3L)))); // Define un valor de respaldo para evitar NPE al construir el flujo.
 
         // Ejecuta el caso de uso y valida el error esperado.
         StepVerifier.create(createCapabilityService.createCapability(request)) // Ejecuta el flujo reactivo del caso de uso.

@@ -1,6 +1,7 @@
 package com.onclass.capability.infrastructure.output.webclient;
 
 import com.onclass.capability.domain.model.TechnologySummary;
+import com.onclass.capability.domain.port.TechnologyCommandPort;
 import com.onclass.capability.domain.port.TechnologyQueryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +16,7 @@ import java.util.List;
 @Component
 @Slf4j
 @RequiredArgsConstructor
-public class TechnologyQueryAdapter implements TechnologyQueryPort {
+public class TechnologyQueryAdapter implements TechnologyQueryPort, TechnologyCommandPort {
 
     private final WebClient.Builder webClientBuilder;
 
@@ -43,5 +44,27 @@ public class TechnologyQueryAdapter implements TechnologyQueryPort {
     }
 
     private record TechnologyApiResponse(Long id, String name) { // Modela la respuesta minima esperada de la API externa.
+    }
+
+    @Override
+    public Mono<Void> deleteByIds(List<Long> technologyIds) {
+        if (technologyIds == null || technologyIds.isEmpty()) {
+            return Mono.empty();
+        }
+
+        WebClient webClient = webClientBuilder.baseUrl(technologyApiBaseUrl).build();
+        log.debug("Deleting orphan technologies in technology-api. ids={}", technologyIds);
+
+        return Flux.fromIterable(technologyIds)
+                .concatMap(id -> webClient.delete()
+                        .uri("/api/v1/technologies/{id}", id)
+                        .retrieve()
+                        .toBodilessEntity()
+                        .doOnNext(response -> log.info(
+                                "Delete technology request completed for id={} status={}",
+                                id,
+                                response.getStatusCode()
+                        )))
+                .then();
     }
 }

@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springdoc.core.annotations.RouterOperation;
 import org.springdoc.core.annotations.RouterOperations;
@@ -18,36 +19,47 @@ import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
+import static org.springframework.web.reactive.function.server.RequestPredicates.DELETE;
 import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
 import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
 
+/**
+ * Configura las rutas funcionales y la documentacion OpenAPI del microservicio de capacidades.
+ */
 @Configuration
 public class CapabilityRouter {
 
     @Bean
     @RouterOperations({
-            @RouterOperation( // Documenta la ruta POST de creacion.
-                    path = CapabilityRoutes.BASE_PATH, // Ruta documentada.
+            @RouterOperation(
+                    path = CapabilityRoutes.BASE_PATH,
                     method = RequestMethod.POST,
-                    operation = @Operation( // Metadatos descriptivos de la operacion.
-                            operationId = "createCapability", // Identificador unico de la operacion.
-                            summary = "Register capability", // Resumen corto visible en Swagger.
+                    operation = @Operation(
+                            operationId = "createCapability",
+                            summary = "Register capability",
                             description = "Registers a capability and its associated technologies",
+                            requestBody = @RequestBody(
+                                    required = true,
+                                    description = "Payload to create a capability",
+                                    content = @Content(schema = @Schema(
+                                            implementation = com.onclass.capability.infrastructure.input.rest.dto.request.CreateCapabilityRequest.class
+                                    ))
+                            ),
                             responses = {
                                     @ApiResponse(
                                             responseCode = "201",
                                             description = "Capability created",
-                                            content = @Content(schema = @Schema(implementation = CapabilityResponse.class)) // Esquema JSON de la respuesta.
+                                            content = @Content(schema = @Schema(implementation = CapabilityResponse.class))
                                     ),
                                     @ApiResponse(
                                             responseCode = "400",
                                             description = "Invalid payload",
-                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)) // Esquema JSON del error.
+                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
                                     ),
                                     @ApiResponse(
                                             responseCode = "409",
                                             description = "Capability name already exists",
-                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)) // Esquema JSON del error.
+                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
                                     )
                             }
                     )
@@ -68,7 +80,10 @@ public class CapabilityRouter {
                             responses = {
                                     @ApiResponse(
                                             responseCode = "200",
-                                            description = "Capability page returned"
+                                            description = "Capability page returned",
+                                            content = @Content(schema = @Schema(
+                                                    implementation = com.onclass.capability.domain.model.CapabilityPage.class
+                                            ))
                                     ),
                                     @ApiResponse(
                                             responseCode = "400",
@@ -77,11 +92,37 @@ public class CapabilityRouter {
                                     )
                             }
                     )
+            ),
+            @RouterOperation(
+                    path = CapabilityRoutes.BASE_PATH + "/{id}",
+                    method = RequestMethod.DELETE,
+                    operation = @Operation(
+                            operationId = "deleteCapabilityById",
+                            summary = "Delete capability by id",
+                            description = "Deletes a capability and its orphan technologies when they are no longer referenced",
+                            parameters = {
+                                    @Parameter(name = "id", description = "Capability id")
+                            },
+                            responses = {
+                                    @ApiResponse(responseCode = "204", description = "Capability deleted"),
+                                    @ApiResponse(
+                                            responseCode = "400",
+                                            description = "Invalid id",
+                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "404",
+                                            description = "Capability not found",
+                                            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+                                    )
+                            }
+                    )
             )
     })
     public RouterFunction<ServerResponse> capabilityRoutes(CapabilityHandler capabilityHandler) {
-        return RouterFunctions // Usa la fabrica de rutas funcionales de WebFlux.
+        return RouterFunctions
                 .route(POST(CapabilityRoutes.BASE_PATH), capabilityHandler::createCapability)
-                .andRoute(GET(CapabilityRoutes.BASE_PATH), capabilityHandler::listCapabilities);
+                .andRoute(GET(CapabilityRoutes.BASE_PATH), capabilityHandler::listCapabilities)
+                .andRoute(DELETE(CapabilityRoutes.BASE_PATH + "/{id}"), capabilityHandler::deleteCapabilityById);
     }
 }

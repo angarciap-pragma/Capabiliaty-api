@@ -11,6 +11,9 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Convierte el resultado del dominio en una pagina enriquecida para exponer por HTTP.
+ */
 @Component
 public class CapabilityPageMapper {
 

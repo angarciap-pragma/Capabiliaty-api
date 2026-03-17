@@ -90,8 +90,8 @@ public class Capability {
         return List.copyOf(trimmed); // Devuelve una copia inmutable para proteger el agregado.
     }
 
-    public String normalizedName() { // Expone una version normalizada del nombre para comparaciones.
-        return name.trim() // Elimina espacios laterales.
-                .toLowerCase(Locale.ROOT); // Convierte el texto a minusculas de forma consistente.
+    public String normalizedName() {
+        return name.trim()
+                .toLowerCase(Locale.ROOT);
     }
 }

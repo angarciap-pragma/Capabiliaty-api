@@ -12,43 +12,46 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
+/**
+ * Implementa el caso de uso de listado paginado y enriquecido de capacidades.
+ */
 @RequiredArgsConstructor
 public class ListCapabilitiesService implements ListCapabilitiesUseCase {
 
     private final CapabilityRepositoryPort capabilityRepositoryPort;
     private final TechnologyQueryPort technologyQueryPort;
     private final CapabilityPageMapper capabilityPageMapper;
+
     @Override
-    public Mono<CapabilityPage> listCapabilities(int page, int size, String sortBy, String direction) { // Orquesta el listado paginado y enriquecido.
-        CapabilityListCriteria criteria = new CapabilityListCriteria(page, size, sortBy, direction);// Valida que page y size tengan valores aceptables.
+    public Mono<CapabilityPage> listCapabilities(int page, int size, String sortBy, String direction) { // Ejecuta el caso de uso para listar capacidades de forma paginada y ordenada.
+        CapabilityListCriteria criteria = new CapabilityListCriteria(page, size, sortBy, direction); // Crea un objeto que encapsula y valida los criterios de paginacion y ordenamiento.
 
-        return capabilityRepositoryPort.count() // Consulta cuantas capacidades existen en total.
-                .zipWith( // Combina el total con la pagina de datos solicitada.
-                        capabilityRepositoryPort.findPage(criteria.page(), criteria.page(), criteria.sortBy(), criteria.direction()) // Consulta solo la pagina actual desde persistencia.
-                                .collectList() // Materializa el Flux de la pagina en una lista para armar la respuesta final.
+        return capabilityRepositoryPort.count() // Consulta cuantas capacidades existen en total en la base de datos.
+                .zipWith( // Combina el resultado del total con el contenido de la pagina solicitada.
+                        capabilityRepositoryPort.findPage(criteria.page(), criteria.size(), criteria.sortBy(), criteria.direction()) // Consulta en persistencia solo la pagina requerida.
+                                .collectList() // Convierte el Flux<Capability> de la pagina en un Mono<List<Capability>>.
                 )
-                .flatMap(tuple -> { // Continúa cuando ya tiene total y contenido de la pagina.
-                    long totalElements = tuple.getT1(); // Extrae el total de capacidades existentes.
-                    List<Capability> pageContent = tuple.getT2(); // Extrae la lista de capacidades de la pagina actual.
+                .flatMap(tuple -> { // Recibe ambos resultados juntos para continuar armando la respuesta.
+                    long totalElements = tuple.getT1(); // Extrae del tuple la cantidad total de capacidades existentes.
+                    List<Capability> pageContent = tuple.getT2(); // Extrae del tuple la lista de capacidades de la pagina solicitada.
 
-                    List<Long> technologyIds = pageContent.stream() // Recorre cada capacidad de la pagina.
-                            .map(Capability::getTechnologyIds) // Obtiene la lista de ids de tecnologia de cada capacidad.
-                            .flatMap(List::stream) // Aplana todas las listas en un solo stream de ids.
-                            .distinct() // Elimina ids repetidos para no consultar dos veces la misma tecnologia.
-                            .toList(); // Materializa los ids unicos en una lista.
+                    List<Long> technologyIds = pageContent.stream() // Recorre cada capacidad de la pagina actual.
+                            .map(Capability::getTechnologyIds) // Obtiene la lista de ids de tecnologias asociadas a cada capacidad.
+                            .flatMap(List::stream) // Aplana todas esas listas en un solo flujo de ids.
+                            .distinct() // Elimina ids repetidos para no consultar la misma tecnologia varias veces.
+                            .toList(); // Convierte el resultado final a una lista.
 
-                    return technologyQueryPort.findByIds(technologyIds) // Consulta los datos de las tecnologias asociadas a la pagina.
-                            .defaultIfEmpty(List.of()) // Si no hay tecnologias, usa una lista vacia para no romper el flujo.
-                            .map(technologies -> capabilityPageMapper.toPage( // Convierte capacidades y tecnologias en la respuesta paginada final.
-                                    pageContent, // Contenido de la pagina actual.
+                    return technologyQueryPort.findByIds(technologyIds) // Consulta las tecnologias asociadas a las capacidades de la pagina.
+                            .defaultIfEmpty(List.of()) // Si no llega ninguna tecnologia, usa lista vacia para no romper el flujo.
+                            .map(technologies -> capabilityPageMapper.toPage( // Convierte toda la informacion en la respuesta final paginada.
+                                    pageContent, // Contenido de capacidades de la pagina actual.
                                     page, // Numero de pagina solicitado.
                                     size, // Tamano de pagina solicitado.
-                                    totalElements, // Cantidad total de capacidades existentes.
-                                    criteria.sortBy(), // Criterio de orden aplicado.
-                                    criteria.direction(), // Direccion de orden aplicada.
-                                    technologies // Datos enriquecidos de tecnologias.
+                                    totalElements, // Total de elementos en toda la tabla.
+                                    criteria.sortBy(), // Campo real de ordenamiento validado.
+                                    criteria.direction(), // Direccion real de ordenamiento validada.
+                                    technologies // Tecnologias resumidas necesarias para enriquecer la respuesta.
                             ));
                 });
     }
-
 }

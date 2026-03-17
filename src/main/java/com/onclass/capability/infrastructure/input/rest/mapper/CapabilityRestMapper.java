@@ -5,6 +5,9 @@ import com.onclass.capability.infrastructure.input.rest.dto.request.CreateCapabi
 import com.onclass.capability.infrastructure.input.rest.dto.response.CapabilityResponse;
 import org.mapstruct.Mapper;
 
+/**
+ * Convierte entre DTOs HTTP y el modelo de dominio del microservicio.
+ */
 @Mapper(componentModel = "spring") // Registra la implementacion generada como bean de Spring.
 public interface CapabilityRestMapper {
 

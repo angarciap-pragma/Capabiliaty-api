@@ -9,6 +9,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono; // Permite construir el flujo reactivo de respuesta.
 
+/**
+ * Implementa el caso de uso encargado de registrar capacidades.
+ */
 @Slf4j
 @RequiredArgsConstructor
 public class CreateCapabilityService implements CreateCapabilityUseCase {
@@ -26,10 +29,10 @@ public class CreateCapabilityService implements CreateCapabilityUseCase {
                                 .filter(Boolean.TRUE::equals)// si existe lanza error
                                 .doOnNext(e -> log.warn("Duplicated capability name '{}'", c.getName()))
                                 .flatMap(e -> Mono.<Capability>error(new ConflictException("Capability name already exists")))
-                                .switchIfEmpty(// si no existe guarda
-                                        capabilityRepositoryPort.save(c)
+                                .switchIfEmpty(
+                                        Mono.defer(() -> capabilityRepositoryPort.save(c)
                                                 .doOnSuccess(saved ->
-                                                        log.info("Capability persisted with id={}", saved.getId()))
+                                                        log.info("Capability persisted with id={}", saved.getId())))
                                 )
                 );
     }

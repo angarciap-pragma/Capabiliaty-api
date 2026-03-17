@@ -8,7 +8,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals; // Importa la asercion de igualdad.
 import static org.junit.jupiter.api.Assertions.assertThrows; // Importa la asercion para excepciones.
 
-
 class CapabilityTest {
 
     @Test

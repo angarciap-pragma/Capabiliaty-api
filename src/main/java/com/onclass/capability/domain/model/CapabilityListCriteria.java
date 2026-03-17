@@ -2,6 +2,9 @@ package com.onclass.capability.domain.model;
 
 import com.onclass.capability.domain.exception.ValidationException;
 
+/**
+ * Encapsula y valida los criterios de paginacion y ordenamiento del listado de capacidades.
+ */
 public record CapabilityListCriteria(
         int page,
         int size,
